@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kamar Kos 3D Interaktif — Komputer Grafik (IF38022)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Viewport 3D -->
+    <main id="viewport-container">
+      <div id="canvas-wrapper"></div>
+
+      <!-- Error Banner (hanya tampil jika terjadi gagal muat) -->
+      <div id="error-banner" class="error-banner hidden">
+        <h3>Gagal Memuat Dunia 3D</h3>
+        <p id="error-message"></p>
+      </div>
+
+      <!-- Header Overlay -->
+      <header class="hud-header">
+        <div>
+          <h1>Kamar Kos 3D Interaktif</h1>
+          <p class="subtitle">Tugas 3 Komputer Grafik (IF38022) · Klik objek untuk memilih, seret mouse untuk orbit/zoom</p>
+        </div>
+        <div class="header-badges">
+          <span id="mode-badge" class="badge badge-day">☀️ Mode Siang</span>
+          <button id="btn-toggle-panel" class="btn-icon" title="Tampilkan / Sembunyikan Panel">☰ Panel</button>
+        </div>
+      </header>
+
+      <!-- Quick Camera & Transform Toolbar (Bottom) -->
+      <div class="hud-bottom-bar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Sudut Kamera:</span>
+          <button id="btn-cam-front" class="btn-pill" title="Sudut pandang tampak depan">Tampak Depan</button>
+          <button id="btn-cam-top" class="btn-pill" title="Sudut pandang tampak atas">Tampak Atas</button>
+          <button id="btn-cam-iso" class="btn-pill active" title="Reset ke sudut isometrik">Isometrik</button>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-group">
+          <span class="toolbar-label">Gizmo Mouse:</span>
+          <button id="btn-gizmo-translate" class="btn-pill active" title="Geser objek dengan mouse (W)">Geser</button>
+          <button id="btn-gizmo-rotate" class="btn-pill" title="Putar objek dengan mouse (E)">Putar</button>
+          <button id="btn-gizmo-scale" class="btn-pill" title="Ubah skala objek dengan mouse (R)">Skala</button>
+          <button id="btn-gizmo-off" class="btn-pill" title="Matikan gizmo mouse (Esc)">Nonaktif</button>
+        </div>
+      </div>
+
+      <!-- Hint / Status Toast -->
+      <div id="status-toast" class="status-toast">
+        Objek dipilih: <strong id="toast-selected-name">Meja Belajar</strong>
+      </div>
+    </main>
+
+    <!-- Control Sidebar -->
+    <aside id="control-panel" class="sidebar">
+      <div class="sidebar-scroll">
+        <!-- Section 1: Pilih Objek -->
+        <section class="panel-section">
+          <h2>1. Objek 3D</h2>
+          <label class="field-label" for="select-object">Pilih Objek Kamar Kos</label>
+          <select id="select-object" class="input-select"></select>
+          <p class="help-text">Anda juga bisa langsung mengklik benda di ruang 3D.</p>
+        </section>
+
+        <!-- Section 2: Transformasi -->
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>2. Transformasi</h2>
+            <button id="btn-reset-transform" class="btn-small">Reset Objek</button>
+          </div>
+
+          <!-- Posisi -->
+          <div class="transform-group">
+            <span class="group-title">Posisi (meter)</span>
+            <div class="axis-row">
+              <span class="axis-tag axis-x">X</span>
+              <input id="pos-x" type="range" min="-3.5" max="3.5" step="0.05" />
+              <span id="pos-x-val" class="val-readout">0.00</span>
+            </div>
+            <div class="axis-row">
+              <span class="axis-tag axis-y">Y</span>
+              <input id="pos-y" type="range" min="0" max="3.0" step="0.05" />
+              <span id="pos-y-val" class="val-readout">0.00</span>
+            </div>
+            <div class="axis-row">
+              <span class="axis-tag axis-z">Z</span>
+              <input id="pos-z" type="range" min="-3.5" max="3.5" step="0.05" />
+              <span id="pos-z-val" class="val-readout">0.00</span>
+            </div>
+          </div>
+
+          <!-- Rotasi -->
+          <div class="transform-group">
+            <span class="group-title">Rotasi (derajat)</span>
+            <div class="axis-row">
+              <span class="axis-tag axis-x">X</span>
+              <input id="rot-x" type="range" min="-180" max="180" step="1" />
+              <span id="rot-x-val" class="val-readout">0°</span>
+            </div>
+            <div class="axis-row">
+              <span class="axis-tag axis-y">Y</span>
+              <input id="rot-y" type="range" min="-180" max="180" step="1" />
+              <span id="rot-y-val" class="val-readout">0°</span>
+            </div>
+            <div class="axis-row">
+              <span class="axis-tag axis-z">Z</span>
+              <input id="rot-z" type="range" min="-180" max="180" step="1" />
+              <span id="rot-z-val" class="val-readout">0°</span>
+            </div>
+          </div>
+
+          <!-- Skala -->
+          <div class="transform-group">
+            <span class="group-title">Skala (kelipatan)</span>
+            <div class="axis-row">
+              <span class="axis-tag axis-x">X</span>
+              <input id="scale-x" type="range" min="0.4" max="2.2" step="0.05" />
+              <span id="scale-x-val" class="val-readout">1.00</span>
+            </div>
+            <div class="axis-row">
+              <span class="axis-tag axis-y">Y</span>
+              <input id="scale-y" type="range" min="0.4" max="2.2" step="0.05" />
+              <span id="scale-y-val" class="val-readout">1.00</span>
+            </div>
+            <div class="axis-row">
+              <span class="axis-tag axis-z">Z</span>
+              <input id="scale-z" type="range" min="0.4" max="2.2" step="0.05" />
+              <span id="scale-z-val" class="val-readout">1.00</span>
+            </div>
+            <div class="button-row">
+              <button id="btn-scale-down" class="btn-secondary">- Perkecil</button>
+              <button id="btn-scale-up" class="btn-secondary">+ Perbesar</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Pencahayaan & Shading -->
+        <section class="panel-section">
+          <h2>3. Pencahayaan &amp; Shading</h2>
+
+          <div class="button-row">
+            <button id="btn-day-mode" class="btn-mode active">☀️ Siang</button>
+            <button id="btn-night-mode" class="btn-mode">🌙 Malam</button>
+          </div>
+
+          <div class="slider-field">
+            <div class="field-row">
+              <label for="light-intensity">Intensitas Cahaya Utama</label>
+              <span id="light-intensity-val" class="val-readout">1.40</span>
+            </div>
+            <input id="light-intensity" type="range" min="0" max="3" step="0.05" value="1.4" />
+          </div>
+
+          <div class="slider-field">
+            <div class="field-row">
+              <label for="ambient-intensity">Intensitas Cahaya Ambient</label>
+              <span id="ambient-intensity-val" class="val-readout">0.65</span>
+            </div>
+            <input id="ambient-intensity" type="range" min="0" max="2" step="0.05" value="0.65" />
+          </div>
+
+          <div class="slider-field">
+            <div class="field-row">
+              <label for="light-color">Warna Cahaya</label>
+              <span id="light-color-hex" class="val-readout">#fff4e0</span>
+            </div>
+            <div class="color-row">
+              <input id="light-color" type="color" value="#fff4e0" />
+              <input id="light-hue" type="range" min="0" max="360" step="1" value="38" title="Geser Hue warna cahaya" />
+            </div>
+          </div>
+
+          <div class="slider-field">
+            <label class="field-label" for="select-shading">Mode Shading</label>
+            <select id="select-shading" class="input-select">
+              <option value="smooth">Smooth Shading (PBR Standard)</option>
+              <option value="flat">Flat Shading</option>
+              <option value="wireframe">Wireframe</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Section 4: Tekstur Foto Anggota Kelompok -->
+        <section class="panel-section">
+          <h2>4. Tekstur Foto Kelompok</h2>
+          <p class="help-text">
+            Bingkai di dinding kamar menampilkan tekstur foto anggota kelompok. Anda bisa mengganti file <code>assets/Anggota.png</code> atau mengunggah foto langsung di sini:
+          </p>
+          <label class="btn-upload" for="input-group-photo">
+            📷 Unggah Foto Anggota Kelompok
+          </label>
+          <input id="input-group-photo" type="file" accept="image/*" hidden />
+          <button id="btn-reset-photo" class="btn-small full-width">Kembalikan Foto Bawaan</button>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Skrip klasik Three.js (kompatibel baik saat dibuka langsung via file:// maupun lewat server/GitHub Pages) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/TransformControls.js"></script>
+
+  <!-- Modul aplikasi -->
+  <script src="js/textures.js"></script>
+  <script src="js/objects.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/lighting.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
