@@ -39,11 +39,6 @@ Aplikasi web 3D interaktif bertema **Kamar Kos** menggunakan **Three.js (`0.147.
 
 | Anggota | Tanggung Jawab Kode | File Terkait |
 | :--- | :--- | :--- |
-| **Anggota 1** | Arsitektur Kamar Kos, Pemodelan 7 Objek 3D, Aset Foto Kelompok | `js/objects.js`, `assets/` |
-| **Anggota 2** | Tekstur Prosedural, Pencahayaan Siang/Malam, Shading | `js/textures.js`, `js/lighting.js` |
-| **Anggota 3** | Kamera (Orbit & Preset), Transformasi (Gizmo & Raycaster), UI/UX | `js/controls.js`, `js/main.js`, `index.html`, `styles.css` |
-
-## Hosting Web (Gratis)
-
-- **GitHub Pages**: Push folder ini ke repository GitHub → buka **Settings → Pages → Source: Deploy from a branch (`main` / root)**.
-- **Vercel / Netlify**: Hubungkan repository GitHub, tidak perlu build command (cukup static site root `.`).
+| **Irfan** | Arsitektur Kamar Kos, Pemodelan 7 Objek 3D, Aset Foto Kelompok | `js/objects.js`, `assets/` |
+| **Dhabit** | Tekstur Prosedural, Pencahayaan Siang/Malam, Shading | `js/textures.js`, `js/lighting.js` |
+| **Iqbal** | Kamera (Orbit & Preset), Transformasi (Gizmo & Raycaster), UI/UX | `js/controls.js`, `js/main.js`, `index.html`, `styles.css` |
